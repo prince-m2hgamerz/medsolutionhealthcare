@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { DEFAULT_SETTINGS } from "@/lib/site-settings-types";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -16,8 +17,8 @@ export async function sendLeadNotification(data: SendLeadNotificationProps) {
 
   try {
     await resend.emails.send({
-      from: "Med Solution Healthcare <noreply@medsolutionhealthcare.com>",
-      to: process.env.ADMIN_EMAIL || "admin@medsolutionhealthcare.com",
+      from: `"${DEFAULT_SETTINGS.site_name}" <noreply@${new URL(DEFAULT_SETTINGS.site_url).hostname}>`,
+      to: process.env.ADMIN_EMAIL || DEFAULT_SETTINGS.admin_email,
       subject: `New Lead: ${formType} - ${name}`,
       html: `
         <h2>New Lead Submission</h2>

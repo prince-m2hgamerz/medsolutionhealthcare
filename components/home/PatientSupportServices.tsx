@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import {
   CalendarCheck,
   FileCheck2,
@@ -57,12 +54,7 @@ export default function PatientSupportServices({ imageUrl }: PatientSupportServi
     <section className="bg-surface py-12 sm:py-huge">
       <div className="container-cinematic">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <div>
             <span className="pill-tag mb-4 inline-block">Patient Support</span>
             <h2 className="font-display text-display-md lg:text-display-lg text">
               One team for every step of your medical trip
@@ -90,15 +82,9 @@ export default function PatientSupportServices({ imageUrl }: PatientSupportServi
                 <Image src={imageUrl} alt="Healthcare coordinator supporting an international patient" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               </div>
             )}
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="grid grid-cols-1 gap-4 md:grid-cols-3"
-          >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {supportTracks.map((track) => (
               <div
                 key={track.title}
@@ -118,7 +104,7 @@ export default function PatientSupportServices({ imageUrl }: PatientSupportServi
                 </ul>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

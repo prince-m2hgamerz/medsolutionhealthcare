@@ -2,15 +2,17 @@
 
 import { Phone, Clock } from "lucide-react";
 import Link from "next/link";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export default function EmergencyBanner() {
+  const { contact_phone } = useSiteSettings();
   return (
     <div className="bg-surface border-b border-hairline-light py-2 px-4 relative z-40">
       <div className="container-cinematic flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm">
-          <a href="tel:+918285068544" className="inline-flex items-center gap-1.5 text-shade-60 hover:text-accent transition-colors">
+          <a href={`tel:${contact_phone}`} className="inline-flex items-center gap-1.5 text-shade-60 hover:text-accent transition-colors">
             <Phone size={12} className="sm:w-3.5 sm:h-3.5" />
-            <span className="font-semibold">+91-8285068544</span>
+            <span className="font-semibold">{contact_phone}</span>
           </a>
           <span className="hidden sm:inline-flex items-center gap-1.5 text-shade-40">
             <Clock size={13} />

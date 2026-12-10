@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { checkAdmin, requireAdminRole } from "@/lib/admin-auth";
 import { getEnvOverriddenKeys } from "@/lib/site-settings";
@@ -40,6 +41,9 @@ export async function PUT(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  revalidateTag("site-settings", "max");
+  revalidatePath("/", "layout");
 
   return NextResponse.json({ success: true });
 }

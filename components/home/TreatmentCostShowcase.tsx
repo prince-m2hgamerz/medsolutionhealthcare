@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, IndianRupee } from "lucide-react";
@@ -71,13 +70,7 @@ export default function TreatmentCostShowcase() {
   return (
     <section className="bg-surface py-12 sm:py-huge overflow-hidden">
       <div className="container-cinematic">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-4"
-        >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-4">
           <div>
             <span className="pill-tag mb-4 inline-block">Treatment Costs</span>
             <h2 className="font-display text-display-md lg:text-display-lg text mt-4">
@@ -90,7 +83,7 @@ export default function TreatmentCostShowcase() {
           <Link href="/treatment-package" className="btn-outline flex items-center gap-2 shrink-0 self-start lg:self-auto">
             View All Costs <ArrowRight size={18} />
           </Link>
-        </motion.div>
+        </div>
 
         <HorizontalSlider>
           {treatmentCosts.map((treatment, i) => (

@@ -61,8 +61,8 @@ const config: Config = {
         ring: "#1A6B8A",
       },
       fontFamily: {
-        display: ['"Playfair Display"', "Georgia", "serif"],
-        sans: ["Inter", "Helvetica", "Arial", "sans-serif"],
+        display: ["var(--font-playfair)", "Georgia", "serif"],
+        sans: ["var(--font-inter)", "Helvetica", "Arial", "sans-serif"],
       },
       fontSize: {
         "display-xl": ["52px", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "600" }],

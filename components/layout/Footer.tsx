@@ -41,7 +41,7 @@ const patientLinks = [
 ];
 
 export default function Footer() {
-  const { site_name, contact_phone, contact_email } = useSiteSettings();
+  const { site_name, contact_phone, contact_email, address_street, address_city, address_state, address_pin_code, maps_embed_url, copyright_text, footer_tagline } = useSiteSettings();
 
   const allQuickLinks = [...quickLinks, ...patientLinks].filter(
     (link, i, arr) => arr.findIndex((l) => l.href === link.href) === i
@@ -57,14 +57,12 @@ export default function Footer() {
               {site_name}
             </Link>
             <p className="text-caption text-shade-50 leading-relaxed mt-3 sm:mt-4">
-              Connecting international patients with India&apos;s top hospitals and doctors.
-              Your health journey starts here.
+              {footer_tagline}
             </p>
             <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3 text-caption text-shade-50">
               <div className="flex items-start gap-2">
                 <MapPin size={14} className="mt-0.5 shrink-0 text-accent" />
-                <span>Unit No. 36 living style mall 
-Jasola New Delhi 110025</span>
+                <span>{address_street}, {address_city}, {address_state} {address_pin_code}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone size={14} className="shrink-0 text-accent" />
@@ -79,7 +77,7 @@ Jasola New Delhi 110025</span>
             {/* Map */}
             <div className="mt-6 overflow-hidden rounded-lg border border-hairline-light">
               <iframe
-                src="https://www.google.com/maps?q=Unit+No.+36+Living+Style+Mall+Jasola+New+Delhi+110025&output=embed"
+                src={maps_embed_url}
                 width="100%"
                 height="160"
                 style={{ border: 0 }}
@@ -153,7 +151,7 @@ Jasola New Delhi 110025</span>
       <div className="border-t border-hairline-light py-4 sm:py-6">
         <div className="container-cinematic flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
           <p className="text-micro text-shade-40 text-center sm:text-left">
-            &copy; {new Date().getFullYear()} {site_name}. Made with <Heart size={10} className="inline text-accent" /> for better healthcare.
+            &copy; {new Date().getFullYear()} {copyright_text}
           </p>
           <div className="flex gap-4 sm:gap-6">
             <Link href="/privacy-policy" className="text-micro text-shade-40 hover:text-accent transition-colors">Privacy Policy</Link>

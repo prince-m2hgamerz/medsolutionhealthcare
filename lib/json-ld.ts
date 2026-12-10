@@ -1,32 +1,64 @@
+import { DEFAULT_SETTINGS, ENV_OVERRIDEABLE_KEYS } from "@/lib/site-settings-types";
+import type { SiteSettings } from "@/lib/site-settings-types";
+
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
-export function organizationSchema(overrides?: Record<string, JsonValue>) {
+type SchemaSettings = Pick<SiteSettings,
+  | "site_name"
+  | "contact_phone"
+  | "contact_email"
+  | "meta_description"
+  | "address_street"
+  | "address_city"
+  | "address_state"
+  | "address_pin_code"
+  | "facebook_url"
+  | "twitter_url"
+  | "instagram_url"
+  | "linkedin_url"
+  | "youtube_url"
+>;
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medsolutionhealthcare.com";
+
+function formatAddress(s: SchemaSettings): string {
+  return `${s.address_street}, ${s.address_city}, ${s.address_state} - ${s.address_pin_code}`;
+}
+
+function sameAs(s: SchemaSettings): string[] {
+  return [s.facebook_url, s.twitter_url, s.instagram_url, s.linkedin_url, s.youtube_url].filter(Boolean);
+}
+
+function schemaDefaults(s: Partial<SchemaSettings>): SchemaSettings {
+  return { ...DEFAULT_SETTINGS, ...s };
+}
+
+export function organizationSchema(settings?: Partial<SchemaSettings>, overrides?: Record<string, JsonValue>) {
+  const s = schemaDefaults(settings || {});
   return {
     "@type": "MedicalOrganization",
-    name: "Med Solution Healthcare",
-    alternateName: "Med Solution Healthcare",
-    url: "https://medsolutionhealthcare.com",
-    telephone: "+918285068544",
-    email: "contact@medsolutionhealthcare.com",
-    description: "India's trusted medical tourism partner connecting international patients with top hospitals and doctors in Delhi NCR.",
-    address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
+    name: s.site_name,
+    alternateName: s.site_name,
+    url: siteUrl,
+    telephone: s.contact_phone,
+    email: s.contact_email,
+    description: s.meta_description,
+    address: { "@type": "PostalAddress", streetAddress: s.address_street, addressLocality: s.address_city, addressRegion: s.address_state, postalCode: s.address_pin_code, addressCountry: "IN" },
     areaServed: "Worldwide",
-    sameAs: ["https://medsolutionhealthcare.com"],
+    sameAs: sameAs(s).length ? sameAs(s) : [siteUrl],
     ...overrides,
   } as Record<string, JsonValue>;
 }
 
-export function websiteSchema() {
+export function websiteSchema(settings?: Partial<SchemaSettings>) {
+  const s = schemaDefaults(settings || {});
   return {
     "@type": "WebSite",
-    name: "Med Solution Healthcare",
-    url: "https://medsolutionhealthcare.com",
+    name: s.site_name,
+    url: siteUrl,
     potentialAction: {
       "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://medsolutionhealthcare.com/search?q={search_term_string}",
-      },
+      target: { "@type": "EntryPoint", urlTemplate: `${siteUrl}/search?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
   };
@@ -48,12 +80,7 @@ export function hospitalSchema(hospital: {
     description: hospital.description,
     url: hospital.url,
     image: hospital.image || undefined,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: hospital.city,
-      addressRegion: hospital.state,
-      addressCountry: "IN",
-    },
+    address: { "@type": "PostalAddress", addressLocality: hospital.city, addressRegion: hospital.state, addressCountry: "IN" },
     numberOfBeds: hospital.beds,
     medicalSpecialty: hospital.accreditations?.length ? hospital.accreditations : undefined,
     availableService: hospital.accreditations?.length
@@ -80,13 +107,7 @@ export function physicianSchema(doctor: {
     url: doctor.url,
     medicalSpecialty: doctor.specialty,
     ...(doctor.hospitalName
-      ? {
-          hospitalAffiliation: {
-            "@type": "Hospital",
-            name: doctor.hospitalName,
-            url: doctor.hospitalUrl || undefined,
-          },
-        }
+      ? { hospitalAffiliation: { "@type": "Hospital", name: doctor.hospitalName, url: doctor.hospitalUrl || undefined } }
       : {}),
   } as Record<string, JsonValue>;
 }
@@ -102,15 +123,16 @@ export function faqPageSchema(questions: { question: string; answer: string }[])
   } as Record<string, JsonValue>;
 }
 
-export function localBusinessSchema(overrides?: Record<string, JsonValue>) {
+export function localBusinessSchema(settings?: Partial<SchemaSettings>, overrides?: Record<string, JsonValue>) {
+  const s = schemaDefaults(settings || {});
   return {
     "@type": "LocalBusiness",
-    name: "Med Solution Healthcare",
-    description: "Medical tourism facilitator connecting international patients with India's top healthcare providers.",
-    url: "https://medsolutionhealthcare.com",
-    telephone: "+918285068544",
-    email: "contact@medsolutionhealthcare.com",
-    address: { "@type": "PostalAddress", addressLocality: "New Delhi", addressCountry: "IN" },
+    name: s.site_name,
+    description: s.meta_description,
+    url: siteUrl,
+    telephone: s.contact_phone,
+    email: s.contact_email,
+    address: { "@type": "PostalAddress", streetAddress: s.address_street, addressLocality: s.address_city, addressRegion: s.address_state, postalCode: s.address_pin_code, addressCountry: "IN" },
     openingHoursSpecification: [
       { "@type": "OpeningHoursSpecification", dayOfWeek: "Monday", opens: "09:00", closes: "18:00" },
       { "@type": "OpeningHoursSpecification", dayOfWeek: "Tuesday", opens: "09:00", closes: "18:00" },
@@ -146,22 +168,24 @@ export function medicalProcedureSchema(procedure: {
   } as Record<string, JsonValue>;
 }
 
-export function aboutPageSchema() {
+export function aboutPageSchema(settings?: Partial<SchemaSettings>) {
+  const s = schemaDefaults(settings || {});
   return {
     "@type": "AboutPage",
-    name: "About Med Solution Healthcare",
-    description: "India's trusted medical tourism facilitator connecting international patients with top hospitals and doctors.",
-    url: "https://medsolutionhealthcare.com/about-us",
+    name: `About ${s.site_name}`,
+    description: s.meta_description,
+    url: `${siteUrl}/about-us`,
   } as Record<string, JsonValue>;
 }
 
-export function reviewSchema(reviews: { name: string; reviewBody: string; ratingValue: number; datePublished?: string }[]) {
+export function reviewSchema(reviews: { name: string; reviewBody: string; ratingValue: number; datePublished?: string }[], settings?: Partial<SchemaSettings>) {
+  const s = schemaDefaults(settings || {});
   return {
     "@type": "AggregateRating",
     ratingValue: 4.8,
     bestRating: 5,
     ratingCount: reviews.length,
-    itemReviewed: { "@type": "Organization", name: "Med Solution Healthcare" },
+    itemReviewed: { "@type": "Organization", name: s.site_name },
   } as Record<string, JsonValue>;
 }
 

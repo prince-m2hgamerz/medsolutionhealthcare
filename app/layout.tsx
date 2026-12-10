@@ -1,45 +1,49 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import AppShell from "@/components/layout/AppShell";
 import CookieConsent from "@/components/shared/CookieConsent";
 import RollbarProvider from "@/components/shared/RollbarProvider";
 import PwaProvider from "@/components/shared/PwaProvider";
+import { SiteSettingsProvider } from "@/components/shared/SiteSettingsProvider";
+import { getSiteSettings } from "@/lib/site-settings";
+import { DEFAULT_SETTINGS } from "@/lib/site-settings-types";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-var.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
+const playfair = localFont({
+  src: "./fonts/playfair-display-var.woff2",
+  weight: "400 900",
   variable: "--font-playfair",
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://medsolutionhealthcare.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SETTINGS.site_url;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Med Solution Healthcare - Medical Tourism in India",
-    template: "%s | Med Solution Healthcare",
+    default: `${DEFAULT_SETTINGS.site_name} - ${DEFAULT_SETTINGS.meta_tagline}`,
+    template: `%s | ${DEFAULT_SETTINGS.site_name}`,
   },
-  description:
-    "Connect with India's top hospitals and doctors. Affordable medical treatments, world-class healthcare, and personalized care for international patients.",
+  description: DEFAULT_SETTINGS.meta_description,
   robots: { index: true, follow: true },
   alternates: { canonical: siteUrl },
   icons: {
-    icon: "/newlogo/logo-mark.png",
-    shortcut: "/newlogo/logo-mark.png",
-    apple: "/newlogo/logo-mark.png",
+    icon: DEFAULT_SETTINGS.favicon_icon || "/newlogo/logo-mark.png",
+    shortcut: DEFAULT_SETTINGS.favicon_icon || "/newlogo/logo-mark.png",
+    apple: DEFAULT_SETTINGS.favicon_apple || DEFAULT_SETTINGS.favicon_icon || "/newlogo/logo-mark.png",
   },
   openGraph: {
-    title: "Med Solution Healthcare - Medical Tourism in India",
-    description:
-      "Connect with India's top hospitals and doctors. Affordable medical treatments, world-class healthcare.",
-    siteName: "Med Solution Healthcare",
+    title: `${DEFAULT_SETTINGS.site_name} - ${DEFAULT_SETTINGS.meta_tagline}`,
+    description: DEFAULT_SETTINGS.meta_description,
+    siteName: DEFAULT_SETTINGS.site_name,
     type: "website",
     locale: "en_US",
     url: siteUrl,
@@ -47,10 +51,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@medsolutionhc",
-    creator: "@medsolutionhc",
-    title: "Med Solution Healthcare - Medical Tourism in India",
-    description: "Connect with India's top hospitals and doctors for affordable, world-class medical treatment.",
+    title: `${DEFAULT_SETTINGS.site_name} - ${DEFAULT_SETTINGS.meta_tagline}`,
+    description: DEFAULT_SETTINGS.meta_description,
     images: ["/opengraph-image.png"],
   },
   other: {
@@ -66,38 +68,42 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getSiteSettings();
+
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{
           __html: `(function(){var m=document.createElement("link");m.rel="manifest";m.href=location.pathname.startsWith("/admin")?"/manifest-admin.json":"/manifest.json";document.head.appendChild(m)})()`
         }} />
-        <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL?.split("/").slice(0, 3).join("/") || "https://cjqfgshjpqpfcjdvfpgc.supabase.co"} />
-        <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_SUPABASE_URL?.split("/").slice(0, 3).join("/") || "https://cjqfgshjpqpfcjdvfpgc.supabase.co"} />
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-CD5HKSSMK1" />
-        <script dangerouslySetInnerHTML={{
-          __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CD5HKSSMK1');`
-        }} />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="alternate" type="application/rss+xml" title="Med Solution Healthcare Blog" href="/api/rss" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Med Solution" />
+        <meta name="apple-mobile-web-app-title" content={settings.site_name} />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-icon-180x180.png" />
         <link rel="apple-touch-startup-image" href="/newlogo/logo-mark-badge.png" />
       </head>
       <body className="font-sans antialiased">
         <RollbarProvider>
-          <AppShell>{children}</AppShell>
+          <SiteSettingsProvider initialSettings={settings}>
+            <AppShell>{children}</AppShell>
+          </SiteSettingsProvider>
           <CookieConsent />
           <PwaProvider />
         </RollbarProvider>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-CD5HKSSMK1"
+          strategy="lazyOnload"
+        />
+        <Script id="gtag-init" strategy="lazyOnload">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-CD5HKSSMK1');`}
+        </Script>
         <script dangerouslySetInnerHTML={{
           __html: `(function(){function r(e,t){try{navigator.sendBeacon("/api/report-error",JSON.stringify({message:e,stack:t?.stack,url:location.href,metadata:{source:"client"}}))}catch{}}window.onerror=function(e,s,l,c,err){r(String(e),err)};window.onunhandledrejection=function(e){r(e.reason?.message||String(e.reason),e.reason)};})()`
         }} />

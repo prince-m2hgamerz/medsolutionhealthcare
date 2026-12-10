@@ -4,42 +4,89 @@ import { useEffect, useState } from "react";
 import { Save, Server } from "lucide-react";
 import ImageUploadField from "@/components/admin/ImageUploadField";
 import { SITE_IMAGE_DEFAULTS, SITE_IMAGE_KEYS, SITE_IMAGE_SLOTS, type SiteImageKey } from "@/lib/site-images";
+import { DEFAULT_SETTINGS, ENV_OVERRIDEABLE_KEYS } from "@/lib/site-settings-types";
 
-interface Setting {
+interface SettingField {
   label: string;
   key: string;
-  value: string;
 }
 
-const defaultSettings: Setting[] = [
-  { label: "Site Name", key: "site_name", value: "Med Solution Healthcare" },
-  { label: "WhatsApp Number", key: "whatsapp_number", value: "+918285068544" },
-  { label: "Contact Phone", key: "contact_phone", value: "+918285068544" },
-  { label: "Contact Email", key: "contact_email", value: "info@medsolutionhealthcare.com" },
-  { label: "Admin Email", key: "admin_email", value: "admin@medsolutionhealthcare.com" },
-  { label: "Hero Title", key: "hero_title", value: "Your Health Journey Starts in India" },
-  { label: "Hero Subtitle", key: "hero_subtitle", value: "Connect with India's top-rated hospitals and specialist doctors." },
-  { label: "About Short", key: "about_short", value: "Med Solution Healthcare is India's premier medical tourism facilitator." },
-  { label: "Facebook URL", key: "facebook_url", value: "https://facebook.com/medsolutionhealthcare" },
-  { label: "Instagram URL", key: "instagram_url", value: "https://instagram.com/medsolutionhealthcare" },
-  { label: "Twitter URL", key: "twitter_url", value: "https://twitter.com/medsolutionhealthcare" },
-  { label: "YouTube URL", key: "youtube_url", value: "https://youtube.com/@medsolutionhealthcare" },
+interface SettingSection {
+  title: string;
+  fields: SettingField[];
+}
+
+const SETTING_SECTIONS: SettingSection[] = [
+  {
+    title: "General",
+    fields: [
+      { label: "Site Name", key: "site_name" },
+      { label: "Foundation Year", key: "foundation_year" },
+      { label: "Opening Hours", key: "opening_hours" },
+      { label: "Hero Title", key: "hero_title" },
+      { label: "Hero Subtitle", key: "hero_subtitle" },
+      { label: "About Short", key: "about_short" },
+      { label: "Copyright Text", key: "copyright_text" },
+      { label: "Footer Tagline", key: "footer_tagline" },
+    ],
+  },
+  {
+    title: "Contact & Address",
+    fields: [
+      { label: "WhatsApp Number", key: "whatsapp_number" },
+      { label: "Contact Phone", key: "contact_phone" },
+      { label: "Contact Email", key: "contact_email" },
+      { label: "Admin Email", key: "admin_email" },
+      { label: "Address Street", key: "address_street" },
+      { label: "Address City", key: "address_city" },
+      { label: "Address State", key: "address_state" },
+      { label: "Address Country", key: "address_country" },
+      { label: "Address Pin Code", key: "address_pin_code" },
+      { label: "Maps Embed URL", key: "maps_embed_url" },
+      { label: "WhatsApp Default Message", key: "whatsapp_message_default" },
+      { label: "WhatsApp Consultation Message", key: "whatsapp_message_consultation" },
+      { label: "WhatsApp Callback Message", key: "whatsapp_message_callback" },
+    ],
+  },
+  {
+    title: "Social & Branding",
+    fields: [
+      { label: "Facebook URL", key: "facebook_url" },
+      { label: "Instagram URL", key: "instagram_url" },
+      { label: "Twitter URL", key: "twitter_url" },
+      { label: "YouTube URL", key: "youtube_url" },
+      { label: "LinkedIn URL", key: "linkedin_url" },
+      { label: "Logo URL", key: "logo_url" },
+      { label: "Favicon URL", key: "favicon_url" },
+      { label: "OG Image URL", key: "og_image_url" },
+    ],
+  },
+  {
+    title: "SEO & Analytics",
+    fields: [
+      { label: "Meta Description", key: "meta_description" },
+      { label: "Meta Keywords", key: "meta_keywords" },
+      { label: "Meta Title Template", key: "meta_title_template" },
+      { label: "GA4 Measurement ID", key: "ga4_measurement_id" },
+      { label: "GTM Container ID", key: "gtm_container_id" },
+    ],
+  },
 ];
 
-const envLabel: Record<string, string> = {
-  site_name: "SITE_SETTING_SITE_NAME",
-  whatsapp_number: "SITE_SETTING_WHATSAPP_NUMBER",
-  contact_phone: "SITE_SETTING_CONTACT_PHONE",
-  contact_email: "SITE_SETTING_CONTACT_EMAIL",
-  admin_email: "SITE_SETTING_ADMIN_EMAIL",
-  facebook_url: "SITE_SETTING_FACEBOOK_URL",
-  instagram_url: "SITE_SETTING_INSTAGRAM_URL",
-  twitter_url: "SITE_SETTING_TWITTER_URL",
-  youtube_url: "SITE_SETTING_YOUTUBE_URL",
-};
+function getEnvVarName(key: string): string {
+  return `SITE_SETTING_${key.toUpperCase()}`;
+}
+
+function makeSettingEntry(key: string, value: string) {
+  return { key, value };
+}
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState(defaultSettings);
+  const initialTextSettings = (() => {
+    const { images: _, ...rest } = DEFAULT_SETTINGS;
+    return rest as Record<string, string>;
+  })();
+  const [settings, setSettings] = useState<Record<string, string>>(initialTextSettings);
   const [images, setImages] = useState<Record<SiteImageKey, string>>(SITE_IMAGE_DEFAULTS);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -50,10 +97,12 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     fetch("/api/admin/site-settings").then((res) => res.json()).then((data) => {
       if (data && data.data && data.data.length > 0) {
-        const merged = defaultSettings.map((s) => {
-          const found = data.data.find((d: Record<string, unknown>) => d.key === s.key);
-          return found ? { ...s, value: found.value as string } : s;
-        });
+        const merged = { ...initialTextSettings };
+        for (const item of data.data) {
+          if (typeof item.key === "string" && typeof item.value === "string" && item.key in initialTextSettings) {
+            merged[item.key] = item.value;
+          }
+        }
         setSettings(merged);
 
         setImages((current) => {
@@ -79,7 +128,7 @@ export default function AdminSettingsPage() {
   }, []);
 
   const updateSetting = (key: string, value: string) => {
-    setSettings((current) => current.map((s) => (s.key === key ? { ...s, value } : s)));
+    setSettings((current) => ({ ...current, [key]: value }));
   };
 
   const updateImage = (key: SiteImageKey, value: string) => {
@@ -90,20 +139,22 @@ export default function AdminSettingsPage() {
     setSaving(true);
     setError("");
 
+    const payload = [
+      ...Object.entries(settings).map(([key, value]) => makeSettingEntry(key, value)),
+      ...Object.entries(images).map(([key, value]) => makeSettingEntry(key, value)),
+    ];
+
     const res = await fetch("/api/admin/site-settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify([
-        ...settings.map((setting) => ({ key: setting.key, value: setting.value })),
-        ...Object.entries(images).map(([key, value]) => ({ key, value })),
-      ]),
+      body: JSON.stringify(payload),
     });
 
     setSaving(false);
 
     if (!res.ok) {
-      const { error } = await res.json();
-      setError(error ?? "Failed to save settings");
+      const { error: err } = await res.json();
+      setError(err ?? "Failed to save settings");
       return;
     }
 
@@ -148,7 +199,7 @@ export default function AdminSettingsPage() {
               <div key={key} className="flex items-center justify-between rounded-md bg-amber-50/50 px-4 py-2.5">
                 <span className="text-body-md font-medium text-text capitalize">{key.replace(/_/g, " ")}</span>
                 <code className="rounded bg-amber-100 px-2.5 py-0.5 text-caption font-mono text-amber-800">
-                  {envLabel[key] || `SITE_SETTING_${key.toUpperCase()}`}
+                  {getEnvVarName(key)}
                 </code>
               </div>
             ))}
@@ -156,32 +207,37 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {settings.map((setting) => {
-          const isEnvOverridden = envOverriddenSet.has(setting.key);
-          return (
-            <div key={setting.key} className={`bg-surface rounded-lg border p-5 ${isEnvOverridden ? "border-amber-200" : "border-border"}`}>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-caption text-text-light uppercase tracking-wider">
-                  {setting.label}
-                </label>
-                {isEnvOverridden && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-caption font-medium text-amber-700">
-                    <Server size={12} /> Env
-                  </span>
-                )}
-              </div>
-              <input
-                type="text"
-                value={setting.value}
-                onChange={(e) => updateSetting(setting.key, e.target.value)}
-                disabled={isEnvOverridden}
-                className="w-full border border-border rounded-md px-4 py-2.5 text-body-md text-text focus:outline-none focus:border-border-focus transition-colors disabled:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-          );
-        })}
-      </div>
+      {SETTING_SECTIONS.map((section) => (
+        <div key={section.title} className="mb-10">
+          <h2 className="font-display text-heading-lg text-text mb-4">{section.title}</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {section.fields.map((field) => {
+              const isEnvOverridden = envOverriddenSet.has(field.key);
+              return (
+                <div key={field.key} className={`bg-surface rounded-lg border p-5 ${isEnvOverridden ? "border-amber-200" : "border-border"}`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-caption text-text-light uppercase tracking-wider">
+                      {field.label}
+                    </label>
+                    {isEnvOverridden && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-caption font-medium text-amber-700">
+                        <Server size={12} /> Env
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={settings[field.key] ?? ""}
+                    onChange={(e) => updateSetting(field.key, e.target.value)}
+                    disabled={isEnvOverridden}
+                    className="w-full border border-border rounded-md px-4 py-2.5 text-body-md text-text focus:outline-none focus:border-border-focus transition-colors disabled:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-60"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       <div className="mt-10">
         <div className="mb-5">

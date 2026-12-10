@@ -1,5 +1,6 @@
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { getSiteImages } from "@/lib/site-settings";
+import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
+import { getSiteSettingsAndImages } from "@/lib/site-settings";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { organizationSchema, websiteSchema, faqPageSchema } from "@/lib/json-ld";
 import HeroSection from "@/components/home/HeroSection";
@@ -34,68 +35,92 @@ import {
 import { SITE_IMAGE_DEFAULTS } from "@/lib/site-images";
 import type { SiteImageKey } from "@/lib/site-images";
 
+export const revalidate = 300;
+
+function createPublicSupabaseClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) =>
+          fetch(input, {
+            ...init,
+            signal: init?.signal ?? AbortSignal.timeout(2500),
+          }),
+      },
+    }
+  );
+}
+
+const getCachedHomeCatalog = unstable_cache(
+  async () => {
+    let testimonials: { name: string; country: string; treatment: string; text: string; rating: number; image_url?: string; videoId?: string; video_url?: string }[] = [];
+    let insurances: string[] = [];
+    let hospitals: { name: string; location: string; beds: string; accreditation: string; slug: string; photo_url?: string }[] = [];
+
+    try {
+      const supabase = createPublicSupabaseClient();
+      const [testimonialsRes, insuranceRes, hospitalsRes] = await Promise.all([
+        supabase
+          .from("testimonials")
+          .select("patient_name, country, treatment, text_content, rating, image_url, video_url")
+          .eq("is_approved", true)
+          .limit(10),
+        supabase.from("insurance_companies").select("name"),
+        supabase
+          .from("hospitals")
+          .select("name, city, state, beds_count, accreditations, slug, logo_url")
+          .limit(12),
+      ]);
+
+      const allTestimonials =
+        testimonialsRes.data?.map((t) => ({
+          name: t.patient_name,
+          country: t.country,
+          treatment: t.treatment,
+          text: t.text_content,
+          rating: t.rating || 5,
+          image_url: t.image_url || undefined,
+          videoId: t.video_url?.match(/(?:v=|youtu\.be\/)([\w-]+)/)?.[1] || undefined,
+          video_url: t.video_url && !/(?:v=|youtu\.be\/)/.test(t.video_url) ? t.video_url : undefined,
+        })) || [];
+
+      const withVideo = allTestimonials.filter((t) => t.video_url).slice(0, 2);
+      const withImage = allTestimonials.filter((t) => !t.video_url && t.image_url);
+      testimonials = [...withVideo, ...withImage.slice(0, 1)];
+
+      insurances = insuranceRes.data?.map((i) => i.name).filter(Boolean) || [];
+      hospitals = (hospitalsRes.data || []).map((hospital) => ({
+        name: hospital.name,
+        location: `${hospital.city}, ${hospital.state}`,
+        beds: `${hospital.beds_count?.toLocaleString() || 0}+`,
+        accreditation: hospital.accreditations?.join(", ") || "Accredited",
+        slug: hospital.slug,
+        photo_url: hospital.logo_url || "/images/hospital-apollo.webp",
+      }));
+    } catch {
+      console.warn("Supabase unavailable, using fallback data");
+    }
+
+    return { testimonials, insurances, hospitals };
+  },
+  ["home-page-catalog"],
+  { revalidate: 300, tags: ["home-data"] }
+);
+
 export default async function HomePage() {
-  let treatments: { name: string; costMin: number; costMax: number; usCost: number; slug: string; category: string; image_url: string | null }[] = [];
-  let testimonials: { name: string; country: string; treatment: string; text: string; rating: number; image_url?: string; videoId?: string; video_url?: string }[] = [];
-  let insurances: string[] = [];
-  let images: Record<SiteImageKey, string> = { ...SITE_IMAGE_DEFAULTS };
+  const [{ testimonials, insurances, hospitals }, { settings, images: fetchedImages }] = await Promise.all([
+    getCachedHomeCatalog(),
+    getSiteSettingsAndImages(),
+  ]);
 
-  let hospitals: { name: string; location: string; beds: string; accreditation: string; slug: string; photo_url?: string }[] = [];
-
-  try {
-    const supabase = await createServerSupabaseClient();
-    const [treatmentsRes, testimonialsRes, insuranceRes, hospitalsRes] = await Promise.all([
-      supabase.from("treatments").select("*").eq("is_featured", true).limit(6),
-      supabase.from("testimonials").select("*").eq("is_approved", true).limit(10),
-      supabase.from("insurance_companies").select("name"),
-      supabase.from("hospitals").select("*").limit(50),
-    ]);
-    images = await getSiteImages();
-
-    treatments = treatmentsRes.data?.map((t) => ({
-      name: t.name,
-      costMin: Number(t.cost_usd_min) || 0,
-      costMax: Number(t.cost_usd_max) || 0,
-      usCost: Number(t.cost_usd_max) * 5 || 10000,
-      slug: t.slug,
-      category: t.category || "General",
-      image_url: t.image_url || null,
-    })) || [];
-
-    const allTestimonials = testimonialsRes.data?.map((t) => ({
-      name: t.patient_name,
-      country: t.country,
-      treatment: t.treatment,
-      text: t.text_content,
-      rating: t.rating || 5,
-      image_url: t.image_url || undefined,
-      videoId: t.video_url?.match(/(?:v=|youtu\.be\/)([\w-]+)/)?.[1] || undefined,
-      video_url: (t.video_url && !/(?:v=|youtu\.be\/)/.test(t.video_url)) ? t.video_url : undefined,
-    })) || [];
-
-    const withVideo = allTestimonials.filter((t) => t.video_url).slice(0, 2);
-    const withImage = allTestimonials.filter((t) => !t.video_url && t.image_url);
-    const firstImage = withImage.slice(0, 1);
-    testimonials = [...withVideo, ...firstImage];
-
-    insurances = insuranceRes.data?.map((i) => i.name).filter(Boolean) || [];
-    hospitals = (hospitalsRes.data || []).map((hospital) => ({
-      name: hospital.name,
-      location: `${hospital.city}, ${hospital.state}`,
-      beds: `${hospital.beds_count?.toLocaleString() || 0}+`,
-      accreditation: hospital.accreditations?.join(", ") || "Accredited",
-      slug: hospital.slug,
-      photo_url: hospital.logo_url || "/images/hospital-apollo.webp",
-    }));
-
-
-  } catch {
-    console.warn("Supabase unavailable, using fallback data");
-  }
+  const images: Record<SiteImageKey, string> = fetchedImages || { ...SITE_IMAGE_DEFAULTS };
 
   return (
     <>
-      <JsonLd data={[organizationSchema(), websiteSchema()]} />
+      <JsonLd data={[organizationSchema(settings), websiteSchema(settings)]} />
       <JsonLd data={faqPageSchema([
         { question: "Why choose India for medical treatment?", answer: "India offers accredited hospitals, experienced specialists, advanced technology, and significantly lower treatment costs than many Western countries." },
         { question: "How does Med Solution Healthcare work?", answer: "Share your reports, receive opinion and cost guidance, choose a doctor or hospital, then get support for visa invitation, arrival, stay, admission, interpreter help, and follow-up." },
@@ -115,7 +140,7 @@ export default async function HomePage() {
       <TravelProcess />
       <FeaturedDoctors doctors={fallbackDoctors.slice(0, 8)} />
       <GetConsultation />
-      <FeaturedHospitals hospitals={hospitals.length > 0 ? hospitals : fallbackHospitals} />
+      <FeaturedHospitals hospitals={hospitals.length > 0 ? hospitals : fallbackHospitals.slice(0, 12)} />
       <CostComparison imageUrl={images.image_home_cost} />
 
       <QuickInquiryForm />

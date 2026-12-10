@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronDown, Menu, X, Search, Home, Stethoscope, Building2, HeartPulse,
   Info, Heart, Shield, Building, Plane, Newspaper, Mail, FileText,
@@ -18,7 +17,7 @@ const SearchModal = dynamic(() => import("@/components/search/SearchModal"), { s
 
 // Navbar-specific serif stack: Playfair Display first, falling back to
 // Georgia, then the browser's generic serif if neither font is available.
-const NAV_SERIF = '"Playfair Display", Georgia, serif';
+const NAV_SERIF = "var(--font-playfair), Georgia, serif";
 
 const primaryNavLinks = [
   { label: "Home", href: "/" },
@@ -172,7 +171,7 @@ export default function Navbar() {
               height={32}
               className="shrink-0"
               style={{ width: 32, height: 32 }}
-              priority
+              preload
             />
             <div className="flex flex-col">
               <span
@@ -237,38 +236,32 @@ export default function Navbar() {
                 />
               </button>
 
-              <AnimatePresence>
-                {exploreOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 8 }}
-                    transition={{ duration: 0.18 }}
-                    className="absolute right-0 top-full mt-4 w-64 rounded-lg border border-border bg-white p-2 shadow-lg"
-                    role="menu"
-                  >
-                    {exploreLinks.map((link) => {
-                      const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
-                      return (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          aria-current={isActive ? "page" : undefined}
-                          className={cn(
-                            "block rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
-                            isActive
-                              ? "bg-primary-tint text-accent"
-                              : "text-text-muted hover:bg-primary-tint hover:text-text"
-                          )}
-                          role="menuitem"
-                        >
-                          {link.label}
-                        </Link>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {exploreOpen && (
+                <div
+                  className="absolute right-0 top-full mt-4 w-64 rounded-lg border border-border bg-white p-2 shadow-lg transition-all duration-150"
+                  role="menu"
+                >
+                  {exploreLinks.map((link) => {
+                    const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "block rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+                          isActive
+                            ? "bg-primary-tint text-accent"
+                            : "text-text-muted hover:bg-primary-tint hover:text-text"
+                        )}
+                        role="menuitem"
+                      >
+                        {link.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
@@ -302,15 +295,8 @@ export default function Navbar() {
           </button>
         </div>
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="lg:hidden overflow-hidden bg-white border-t border-border"
-            >
+        {open && (
+          <div className="lg:hidden overflow-hidden bg-white border-t border-border">
               <div className="flex flex-col max-h-[80vh]">
                 <div className="overflow-y-auto container-cinematic py-6 space-y-5">
                   <button
@@ -428,9 +414,8 @@ export default function Navbar() {
                   </Link>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+        )}
       </nav>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />

@@ -3,13 +3,11 @@
 import { MessageCircle, Phone } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
-const MESSAGE = "Hi! I'm interested in medical treatment in India. Can you help?";
-
 export default function FloatingButtons() {
-  const { whatsapp_number, contact_phone } = useSiteSettings();
+  const { whatsapp_number, contact_phone, whatsapp_message_default } = useSiteSettings();
   const waNumber = whatsapp_number?.replace(/[^0-9]/g, "") || "918285068544";
   const phoneNumber = contact_phone || "+918285068544";
-  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(MESSAGE)}`;
+  const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(whatsapp_message_default)}`;
 
   return (
     <div className="fixed bottom-6 right-6 z-40 flex flex-col items-center gap-3">

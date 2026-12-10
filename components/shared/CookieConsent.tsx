@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Cookie } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
@@ -21,16 +20,12 @@ export default function CookieConsent() {
     setVisible(false);
   };
 
+  if (!visible) return null;
+
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="fixed bottom-4 left-4 right-4 z-[60] mx-auto max-w-[800px] bg-white border border-border rounded-lg shadow-card-hover p-5"
-        >
+    <div
+      className="fixed bottom-4 left-4 right-4 z-[60] mx-auto max-w-[800px] bg-white border border-border rounded-lg shadow-card-hover p-5 transition-all duration-300"
+    >
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3 flex-1">
               <div className="hidden sm:flex w-10 h-10 rounded-full bg-accent-light items-center justify-center shrink-0 mt-0.5">
@@ -50,8 +45,6 @@ export default function CookieConsent() {
               </button>
             </div>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </div>
   );
 }

@@ -2,6 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
+  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
+  const isLoginPage = request.nextUrl.pathname === "/admin/login";
+  const isStaticAsset = request.nextUrl.pathname.includes(".");
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+
+  // Skip Supabase auth round-trip on public pages when the visitor has no Supabase session cookie.
+  if (!isAdminRoute && !hasAuthCookie) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -32,10 +42,6 @@ export async function updateSession(request: NextRequest) {
   } catch {
     // Session expired — user will be redirected to login if on admin route
   }
-
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isLoginPage = request.nextUrl.pathname === "/admin/login";
-  const isStaticAsset = request.nextUrl.pathname.includes(".");
 
   if (isAdminRoute && !user && !isLoginPage && !isStaticAsset) {
     const url = request.nextUrl.clone();

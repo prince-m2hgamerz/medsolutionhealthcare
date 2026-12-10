@@ -2,7 +2,6 @@
 
 import { useState, FormEvent } from "react";
 import { Mail, Check, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState("");
@@ -28,11 +27,7 @@ export default function NewsletterSignup() {
 
   if (status === "success") {
     return (
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-surface py-16 sm:py-20"
-      >
+      <section className="bg-surface py-16 sm:py-20">
         <div className="container-cinematic text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent/20 mb-5">
             <Check size={32} className="text-accent" />
@@ -40,7 +35,7 @@ export default function NewsletterSignup() {
           <h2 className="font-display text-heading-xl sm:text-display-md text mb-2">You&apos;re subscribed!</h2>
           <p className="text-body-lg text-shade-50">We&apos;ll send you the latest guides and tips.</p>
         </div>
-      </motion.section>
+      </section>
     );
   }
 
@@ -71,9 +66,9 @@ export default function NewsletterSignup() {
           </button>
         </form>
         {status === "error" && (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-red-400 text-caption mt-3">
+          <p className="text-red-400 text-caption mt-3">
             Something went wrong. Please try again.
-          </motion.p>
+          </p>
         )}
         <p className="text-micro text-shade-40 mt-4">No spam. Unsubscribe anytime.</p>
       </div>

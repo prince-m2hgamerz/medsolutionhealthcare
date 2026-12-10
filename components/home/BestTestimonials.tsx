@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { Star, Play, X, ArrowRight } from "lucide-react";
 
 interface Testimonial {
@@ -36,12 +36,7 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-canvas-night via-canvas-night to-surface py-12 sm:py-huge">
       <div className="container-cinematic relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <span className="pill-tag mb-4 inline-block">Real Stories</span>
           <h2 className="font-display text-display-md lg:text-display-lg text-white mt-4">
             Trusted by Patients Worldwide
@@ -49,16 +44,12 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
           <p className="text-body-lg text-white/60 max-w-2xl mx-auto mt-4">
             Real patients sharing their medical tourism experience in India
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {visible.map((t, i) => (
-            <motion.div
+            <div
               key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.15, duration: 0.5 }}
               className="group bg-white/5 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/10 hover:bg-white/[0.08] transition-all duration-300"
             >
               {/* Visual First: Video or Image */}
@@ -71,10 +62,12 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
                   }}
                 >
                   {!failedImages.has(`video-${i}`) && (
-                    <img
+                    <Image
                       src={t.image_url || `https://img.youtube.com/vi/${t.videoId}/hqdefault.jpg`}
                       alt={t.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={() => markFailed(`video-${i}`)}
                     />
                   )}
@@ -89,10 +82,12 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
                 </div>
               ) : t.image_url && !failedImages.has(`img-${i}`) ? (
                 <div className="relative aspect-[4/3] overflow-hidden">
-                  <img
+                  <Image
                     src={t.image_url}
                     alt={t.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                     onError={() => markFailed(`img-${i}`)}
                   />
                 </div>
@@ -113,16 +108,11 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
                   <p className="text-caption text-white/50">{t.country} &middot; {t.treatment}</p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="text-center mt-10"
-        >
+        <div className="text-center mt-10">
           <Link
             href="/testimonials"
             className="inline-flex items-center gap-2 text-button-md font-semibold text-accent hover:text-accent/80 transition-colors"
@@ -130,7 +120,7 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
             View All Patient Stories
             <ArrowRight size={20} />
           </Link>
-        </motion.div>
+        </div>
       </div>
 
       {(activeVideo || activeVideoUrl) && (
@@ -138,9 +128,7 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4"
           onClick={closeVideo}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
+          <div
             className="relative w-full max-w-4xl aspect-video max-h-[80vh]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -168,7 +156,7 @@ export default function BestTestimonials({ testimonials = [] }: { testimonials?:
                 playsInline
               />
             )}
-          </motion.div>
+          </div>
         </div>
       )}
     </section>

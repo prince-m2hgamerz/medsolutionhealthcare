@@ -1,20 +1,15 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Phone, MessageCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export default function GetConsultation() {
+  const { whatsapp_number, contact_phone } = useSiteSettings();
   return (
     <section className="relative bg-surface py-12 sm:py-20 overflow-hidden">
       <div className="container-cinematic">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="max-w-3xl mx-auto text-center"
-        >
+        <div className="max-w-3xl mx-auto text-center">
           <h2 className="font-display text-heading-xl sm:text-display-md lg:text-display-lg text-accent">
             Get a Free Medical Opinion Within 24 Hours
           </h2>
@@ -32,7 +27,7 @@ export default function GetConsultation() {
               <ArrowRight size={18} />
             </Link>
             <a
-              href="https://api.whatsapp.com/send?phone=918285068544&text=Hello%2C+I+need+medical+assistance"
+              href={`https://api.whatsapp.com/send?phone=${whatsapp_number}&text=Hello%2C+I+need+medical+assistance`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-8 py-4 rounded-lg border border-hairline-light text-shade-60 hover:bg-white transition-all text-base font-medium w-full sm:w-auto justify-center"
@@ -43,14 +38,14 @@ export default function GetConsultation() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-8 text-shade-60">
-            <a href="tel:+918285068544" className="inline-flex items-center gap-2 text-accent hover:text-accent-light transition-colors">
+            <a href={`tel:${contact_phone}`} className="inline-flex items-center gap-2 text-accent hover:text-accent-light transition-colors">
               <Phone size={16} />
-              <span className="text-body-md">+91-8285068544</span>
+              <span className="text-body-md">{contact_phone}</span>
             </a>
             <span className="hidden sm:inline text-shade-60">|</span>
             <p className="text-body-md">Available 24/7 for International Patients</p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

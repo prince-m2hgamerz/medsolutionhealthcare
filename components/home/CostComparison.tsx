@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { ArrowRight, BadgeDollarSign, CheckCircle2, TrendingDown } from "lucide-react";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 const comparisons = [
   { treatment: "Knee Replacement", india: "$6,500 - $8,500", abroad: "$45,000+", saving: "Up to 80%" },
@@ -12,28 +12,25 @@ const comparisons = [
   { treatment: "Spine Surgery", india: "$8,000 - $12,000", abroad: "$65,000+", saving: "Up to 82%" },
 ];
 
-const included = [
-  "Hospital estimate and doctor fee visibility",
-  "Expected stay and recovery planning",
-  "No Med Solution Healthcare service fee for patients",
-  "Direct payment to hospital at agreed pricing",
-];
-
 interface CostComparisonProps {
   imageUrl?: string;
 }
 
 export default function CostComparison({ imageUrl }: CostComparisonProps) {
+  const { site_name } = useSiteSettings();
+
+  const included = [
+    "Hospital estimate and doctor fee visibility",
+    "Expected stay and recovery planning",
+    `No ${site_name} service fee for patients`,
+    "Direct payment to hospital at agreed pricing",
+  ];
+
   return (
     <section className="bg-white py-12 sm:py-huge">
       <div className="container-cinematic">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
+          <div>
             <span className="pill-tag mb-4 inline-block">Transparent Pricing</span>
             <h2 className="font-display text-display-md lg:text-display-lg text">
               Compare costs before you choose a hospital
@@ -53,21 +50,15 @@ export default function CostComparison({ imageUrl }: CostComparisonProps) {
               Explore Treatment Costs
               <ArrowRight size={18} />
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="overflow-hidden rounded-lg border border-hairline-light bg-surface"
-          >
+          <div className="overflow-hidden rounded-lg border border-hairline-light bg-surface">
             {imageUrl && (
               <div className="relative h-56 border-b border-hairline-light">
                 <Image src={imageUrl} alt="Hospital care and treatment planning" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
               </div>
             )}
-              <div className="hidden grid-cols-[1.2fr_1fr_1fr_0.8fr] gap-0 border-b border-hairline-light bg-white px-4 py-3 text-caption uppercase tracking-wider text-shade-40 sm:grid">
+            <div className="hidden grid-cols-[1.2fr_1fr_1fr_0.8fr] gap-0 border-b border-hairline-light bg-white px-4 py-3 text-caption uppercase tracking-wider text-shade-40 sm:grid">
               <span>Treatment</span>
               <span>India</span>
               <span>Typical Abroad</span>
@@ -90,7 +81,7 @@ export default function CostComparison({ imageUrl }: CostComparisonProps) {
                 </div>
               </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

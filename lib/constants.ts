@@ -1,35 +1,36 @@
+import { DEFAULT_SETTINGS } from "@/lib/site-settings-types";
+
 export const SITE = {
-  name: "Med Solution Healthcare",
+  name: DEFAULT_SETTINGS.site_name,
   tagline: "Your Trusted Partner in Medical Tourism",
-  description:
-    "Med Solution Healthcare connects you with top hospitals and doctors in India for world-class medical treatments at affordable prices.",
+  description: DEFAULT_SETTINGS.meta_description,
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://medsolutionhealthcare.com",
-  phone: "+91-8285068544",
-  whatsapp: "918285068544",
-  email: "info@medsolutionhealthcare.com",
-  address: "Unit No. 36, Living Style Mall, Jasola, New Delhi - 110025",
+  phone: DEFAULT_SETTINGS.contact_phone,
+  whatsapp: DEFAULT_SETTINGS.whatsapp_number,
+  email: DEFAULT_SETTINGS.contact_email,
+  address: `${DEFAULT_SETTINGS.address_street}, ${DEFAULT_SETTINGS.address_city}, ${DEFAULT_SETTINGS.address_state} - ${DEFAULT_SETTINGS.address_pin_code}`,
 } as const;
 
 export const SOCIAL = {
-  facebook: "https://facebook.com/medsolutionhealthcare",
-  twitter: "https://twitter.com/medsolutionhealthcare",
-  instagram: "https://instagram.com/medsolutionhealthcare",
-  linkedin: "https://linkedin.com/company/medsolutionhealthcare",
-  youtube: "https://youtube.com/@medsolutionhealthcare",
+  facebook: DEFAULT_SETTINGS.facebook_url,
+  twitter: DEFAULT_SETTINGS.twitter_url,
+  instagram: DEFAULT_SETTINGS.instagram_url,
+  linkedin: DEFAULT_SETTINGS.linkedin_url,
+  youtube: DEFAULT_SETTINGS.youtube_url,
 } as const;
 
 export const CONTACT = {
   phone: SITE.phone,
   whatsapp: SITE.whatsapp,
   email: SITE.email,
-  consultationEmail: "consult@medsolutionhealthcare.com",
-  supportEmail: "support@medsolutionhealthcare.com",
+  consultationEmail: DEFAULT_SETTINGS.contact_email,
+  supportEmail: DEFAULT_SETTINGS.admin_email,
 } as const;
 
 export const WHATSAPP_MESSAGE = {
-  default: "Hi! I'm interested in medical treatment in India. Can you help me?",
-  consultation: "Hi! I'd like to book a free consultation. Please help me.",
-  callback: "Hi! I'd like to request a callback. Please contact me.",
+  default: DEFAULT_SETTINGS.whatsapp_message_default,
+  consultation: DEFAULT_SETTINGS.whatsapp_message_consultation,
+  callback: DEFAULT_SETTINGS.whatsapp_message_callback,
 } as const;
 
 export const ROUTES = {
@@ -126,8 +127,7 @@ export const COUNTRIES = [
 
 export const META = {
   home: {
-    title: "Med Solution Healthcare - Best Medical Tourism in India",
-    description:
-      "Med Solution Healthcare offers world-class medical treatments in India. Connect with top hospitals, doctors, and affordable healthcare services.",
+    title: `${DEFAULT_SETTINGS.site_name} - Best Medical Tourism in India`,
+    description: DEFAULT_SETTINGS.meta_description,
   },
 } as const;

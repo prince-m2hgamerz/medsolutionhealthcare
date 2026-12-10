@@ -1,65 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { mergeSiteImages, SITE_IMAGE_KEYS } from "@/lib/site-images";
+import { unstable_cache } from "next/cache";
+import { mergeSiteImages, SITE_IMAGE_KEYS, type SiteImageKey } from "@/lib/site-images";
+import { SiteSettings, DEFAULT_SETTINGS, SETTING_KEYS as BASE_KEYS, ENV_OVERRIDEABLE_KEYS } from "@/lib/site-settings-types";
 
-export interface SiteSettings {
-  site_name: string;
-  whatsapp_number: string;
-  contact_phone: string;
-  contact_email: string;
-  admin_email: string;
-  hero_title: string;
-  hero_subtitle: string;
-  about_short: string;
-  facebook_url: string;
-  instagram_url: string;
-  twitter_url: string;
-  youtube_url: string;
-  images: Record<string, string>;
-}
+export type { SiteSettings };
+export { DEFAULT_SETTINGS, ENV_OVERRIDEABLE_KEYS };
 
-export const SETTING_KEYS = [
-  "site_name",
-  "whatsapp_number",
-  "contact_phone",
-  "contact_email",
-  "admin_email",
-  "hero_title",
-  "hero_subtitle",
-  "about_short",
-  "facebook_url",
-  "instagram_url",
-  "twitter_url",
-  "youtube_url",
-  ...SITE_IMAGE_KEYS,
-] as const;
-
-export const DEFAULT_SETTINGS: SiteSettings = {
-  site_name: "Med Solution Healthcare",
-  whatsapp_number: "918285068544",
-  contact_phone: "+918285068544",
-  contact_email: "info@medsolutionhealthcare.com",
-  admin_email: "admin@medsolutionhealthcare.com",
-  hero_title: "Your Health Journey Starts in India",
-  hero_subtitle: "Connect with India's top-rated hospitals and specialist doctors.",
-  about_short: "Med Solution Healthcare is India's premier medical tourism facilitator.",
-  facebook_url: "https://facebook.com/medsolutionhealthcare",
-  instagram_url: "https://instagram.com/medsolutionhealthcare",
-  twitter_url: "https://twitter.com/medsolutionhealthcare",
-  youtube_url: "https://youtube.com/@medsolutionhealthcare",
-  images: {},
-};
-
-export const ENV_OVERRIDEABLE_KEYS: (keyof SiteSettings)[] = [
-  "site_name",
-  "whatsapp_number",
-  "contact_phone",
-  "contact_email",
-  "admin_email",
-  "facebook_url",
-  "instagram_url",
-  "twitter_url",
-  "youtube_url",
-];
+export const SETTING_KEYS = [...BASE_KEYS, ...SITE_IMAGE_KEYS] as const;
 
 export function getEnvOverriddenKeys(): string[] {
   return ENV_OVERRIDEABLE_KEYS.filter((key) => process.env[`SITE_SETTING_${key.toUpperCase()}`]);
@@ -80,48 +27,74 @@ function createAdminClient() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
+    {
+      auth: { persistSession: false },
+      global: {
+        fetch: (input, init) =>
+          fetch(input, {
+            ...init,
+            signal: init?.signal ?? AbortSignal.timeout(2500),
+          }),
+      },
+    }
   );
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
-  const supabase = createAdminClient();
-  const { data } = await supabase.from("site_settings").select("key, value").in("key", SETTING_KEYS as unknown as string[]);
-
-  if (!data) return DEFAULT_SETTINGS;
-
-  const settings = { ...DEFAULT_SETTINGS };
-
-  for (const { key, value } of data) {
-    if (key === "site_name") settings.site_name = value;
-    else if (key === "whatsapp_number") settings.whatsapp_number = value;
-    else if (key === "contact_phone") settings.contact_phone = value;
-    else if (key === "contact_email") settings.contact_email = value;
-    else if (key === "admin_email") settings.admin_email = value;
-    else if (key === "hero_title") settings.hero_title = value;
-    else if (key === "hero_subtitle") settings.hero_subtitle = value;
-    else if (key === "about_short") settings.about_short = value;
-    else if (key === "facebook_url") settings.facebook_url = value;
-    else if (key === "instagram_url") settings.instagram_url = value;
-    else if (key === "twitter_url") settings.twitter_url = value;
-    else if (key === "youtube_url") settings.youtube_url = value;
-  }
-
-  const imageData = data.filter((e) => SITE_IMAGE_KEYS.includes(e.key));
-  settings.images = mergeSiteImages(imageData.length > 0 ? imageData : undefined);
-
+function applyOverrides(settings: SiteSettings): SiteSettings {
   const envOverrides = getEnvOverrides();
   for (const [key, value] of Object.entries(envOverrides)) {
     if (key in settings && key !== "images") {
-      (settings as Record<string, unknown>)[key] = value;
+      (settings as unknown as Record<string, unknown>)[key] = value;
     }
   }
+  return settings;
+}
 
+const fetchCachedSettingsAndImages = unstable_cache(
+  async (): Promise<{ settings: SiteSettings; images: Record<SiteImageKey, string> }> => {
+    try {
+      const supabase = createAdminClient();
+      const { data } = await supabase
+        .from("site_settings")
+        .select("key, value")
+        .in("key", SETTING_KEYS as unknown as string[]);
+
+      const settings: SiteSettings = { ...DEFAULT_SETTINGS };
+      if (data) {
+        for (const { key, value } of data) {
+          if (key in settings && key !== "images" && value !== null) {
+            (settings as unknown as Record<string, unknown>)[key] = value;
+          }
+        }
+      }
+
+      const imageData = (data || []).filter((e) => SITE_IMAGE_KEYS.includes(e.key));
+      const images = mergeSiteImages(imageData.length > 0 ? imageData : undefined);
+      settings.images = images;
+
+      return { settings: applyOverrides(settings), images };
+    } catch {
+      const images = mergeSiteImages(undefined);
+      return {
+        settings: applyOverrides({ ...DEFAULT_SETTINGS, images }),
+        images,
+      };
+    }
+  },
+  ["site-settings-and-images"],
+  { revalidate: 300, tags: ["site-settings"] }
+);
+
+export async function getSiteSettingsAndImages() {
+  return fetchCachedSettingsAndImages();
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const { settings } = await fetchCachedSettingsAndImages();
   return settings;
 }
 
 export async function getSiteImages() {
-  const supabase = createAdminClient();
-  const { data } = await supabase.from("site_settings").select("key, value").in("key", SITE_IMAGE_KEYS);
-  return mergeSiteImages(data || undefined);
+  const { images } = await fetchCachedSettingsAndImages();
+  return images;
 }

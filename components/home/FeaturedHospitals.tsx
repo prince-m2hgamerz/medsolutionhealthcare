@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowRight, Building2, MapPin } from "lucide-react";
 import Image from "next/image";
 import HorizontalSlider from "@/components/shared/HorizontalSlider";
@@ -22,13 +21,7 @@ export default function FeaturedHospitals({ hospitals = [] }: { hospitals?: Hosp
   return (
     <section className="bg-surface py-12 sm:py-huge">
       <div className="container-cinematic">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-4"
-        >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-4">
           <div>
             <span className="pill-tag-shade mb-4 inline-block">Top Facilities</span>
             <h2 className="font-display text-display-md lg:text-display-lg text mt-4">Featured Hospitals</h2>
@@ -37,7 +30,7 @@ export default function FeaturedHospitals({ hospitals = [] }: { hospitals?: Hosp
           <Link href="/hospitals" className="btn-outline flex items-center gap-2 shrink-0 self-start lg:self-auto">
             View All Hospitals <ArrowRight size={18} />
           </Link>
-        </motion.div>
+        </div>
 
         <HorizontalSlider>
           {hospitals.map((hospital) => (

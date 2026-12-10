@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Shield, Users, Award, Globe, Check, ChevronRight } from "lucide-react";
-import { getSiteImages } from "@/lib/site-settings";
+import { getSiteSettings, getSiteImages } from "@/lib/site-settings";
 import type { SiteImageKey } from "@/lib/site-images";
 import { JsonLd } from "@/components/shared/JsonLd";
 import { organizationSchema, aboutPageSchema, breadcrumbSchema } from "@/lib/json-ld";
@@ -54,11 +54,12 @@ const careBlocks: Array<{
 
 export default async function AboutPage() {
   const images = await getSiteImages();
+  const settings = await getSiteSettings();
 
   return (
     <>
-      <JsonLd data={organizationSchema()} />
-      <JsonLd data={aboutPageSchema()} />
+      <JsonLd data={organizationSchema(settings)} />
+      <JsonLd data={aboutPageSchema(settings)} />
       <JsonLd data={breadcrumbSchema([
         { name: "Home", url: "https://medsolutionhealthcare.com" },
         { name: "About Us", url: "https://medsolutionhealthcare.com/about-us" },

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { motion } from "framer-motion";
 import { Send, Upload, Phone, User, Mail, FileText, MessageCircle } from "lucide-react";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 const countries = [
   "Afghanistan", "Algeria", "Australia", "Bangladesh", "Canada", "China", "Egypt",
@@ -17,6 +17,7 @@ const countries = [
 ];
 
 export default function QuickInquiryForm() {
+  const { contact_phone } = useSiteSettings();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -57,11 +58,7 @@ export default function QuickInquiryForm() {
     return (
       <section className="bg-surface py-huge">
         <div className="container-cinematic max-w-2xl text-center">
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-2xl p-12 border border-hairline-light shadow-elevation-1"
-          >
+          <div className="bg-white rounded-2xl p-12 border border-hairline-light shadow-elevation-1">
             <div className="w-16 h-16 bg-accent/20 rounded-full flex items-center justify-center mx-auto mb-6">
               <Send size={28} className="text-accent" />
             </div>
@@ -69,7 +66,7 @@ export default function QuickInquiryForm() {
             <p className="text-body-lg text-shade-50 mt-4">
               Our medical team will review your inquiry and get back to you within 24 hours with a free medical opinion.
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
     );
@@ -84,12 +81,7 @@ export default function QuickInquiryForm() {
 
       <div className="container-cinematic relative z-10">
         <div className="grid lg:grid-cols-[1fr_1.2fr] gap-8 sm:gap-12 lg:gap-16 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
+          <div>
             <h2 className="font-display text-heading-xl sm:text-display-md lg:text-display-lg text">
               Get Free Medical Opinion &amp; Cost Estimate
             </h2>
@@ -118,18 +110,13 @@ export default function QuickInquiryForm() {
             </div>
             <div className="mt-8 pt-8 border-t border-hairline-light">
               <p className="text-sm text-shade-40">Or call us directly:</p>
-              <a href="tel:+918285068544" className="font-display text-heading-xl text-accent hover:text-accent/80 transition-colors mt-2 inline-block">
-                +91-8285068544
+              <a href={`tel:${contact_phone}`} className="font-display text-heading-xl text-accent hover:text-accent/80 transition-colors mt-2 inline-block">
+                {contact_phone}
               </a>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          <div>
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-5 sm:p-8 border border-hairline-light shadow-elevation-2">
               <h3 className="font-display text-heading-lg text mb-6">Request Free Consultation</h3>
               <div className="space-y-4">
@@ -227,7 +214,7 @@ export default function QuickInquiryForm() {
                 <p className="text-red-500 text-caption mt-3 text-center">Something went wrong. Please try again or call us directly.</p>
               )}
             </form>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

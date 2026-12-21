@@ -3,14 +3,31 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const adDomains = [
+  'https://abscloud.org',
+  'https://*.abscloud.org',
+  'https://bauval.org',
+  'https://*.bauval.org',
+  'https://cdn.cloudpiko.com',
+  'https://*.cloudpiko.com',
+  'https://araplhn.org',
+  'https://*.araplhn.org',
+  'https://portalfluently.com',
+  'https://*.portalfluently.com',
+  'https://mamshirt.com',
+  'https://*.mamshirt.com',
+  'https://static.nresystems.com',
+  'https://*.nresystems.com',
+].join(' ');
+
 const cspDirectives = [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-eval' 'unsafe-inline' https://rollbar.com https://vercel.live https://va.vercel-scripts.com https://www.googletagmanager.com`,
+  `script-src 'self' 'unsafe-eval' 'unsafe-inline' https://rollbar.com https://vercel.live https://va.vercel-scripts.com https://www.googletagmanager.com ${adDomains}`,
   `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
   `img-src 'self' data: blob: https:`,
   `font-src 'self' https://fonts.gstatic.com data:`,
-  `connect-src 'self' https://vercel.live https://va.vercel-scripts.com https://cjqfgshjpqpfcjdvfpgc.supabase.co https://api.rollbar.com https://*.resend.com https://o160049.ingest.sentry.io https://www.google-analytics.com https://analytics.google.com ${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://cjqfgshjpqpfcjdvfpgc.supabase.co'}`,
-  `frame-src 'self' https://www.google.com https://vercel.live`,
+  `connect-src 'self' https://vercel.live https://va.vercel-scripts.com https://cjqfgshjpqpfcjdvfpgc.supabase.co https://api.rollbar.com https://*.resend.com https://o160049.ingest.sentry.io https://www.google-analytics.com https://analytics.google.com ${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://cjqfgshjpqpfcjdvfpgc.supabase.co'} ${adDomains}`,
+  `frame-src 'self' https://www.google.com https://vercel.live ${adDomains}`,
   `frame-ancestors 'self'`,
   `media-src 'self' https: data: blob:`,
   `base-uri 'self'`,

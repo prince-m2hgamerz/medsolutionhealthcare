@@ -88,6 +88,7 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-title" content={settings.site_name} />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-icon-180x180.png" />
         <link rel="apple-touch-startup-image" href="/newlogo/logo-mark-badge.png" />
+        <script data-cfasync="false" src="https://abscloud.org/1/55a9f4831c86ef3ad9bb008c745f8e58"></script>
       </head>
       <body className="font-sans antialiased">
         <RollbarProvider>
